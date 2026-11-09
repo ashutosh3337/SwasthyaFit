@@ -12,28 +12,28 @@ const STORAGE_KEYS = {
 };
 
 export const DEFAULT_PROFILE: UserProfile = {
-  name: 'Arjun Sharma',
-  age: 28,
+  name: 'Fitness Member',
+  age: 26,
   gender: 'male',
-  heightCm: 175,
+  heightCm: 170,
   heightUnit: 'cm',
   heightFt: 5,
-  heightIn: 9,
-  weightKg: 75.8,
+  heightIn: 7,
+  weightKg: 70.0,
   weightUnit: 'kg',
-  goalWeightKg: 70.0,
+  goalWeightKg: 68.0,
   activityLevel: 'moderately_active',
-  goalType: 'lose',
+  goalType: 'maintain',
   targetPaceKgPerWeek: 0.5,
-  calorieTarget: 1950,
-  proteinTargetG: 135,
-  carbsTargetG: 215,
+  calorieTarget: 2000,
+  proteinTargetG: 120,
+  carbsTargetG: 220,
   fatTargetG: 55,
-  fiberTargetG: 32,
+  fiberTargetG: 30,
   waterTargetMl: 3000,
-  stepTarget: 9000,
+  stepTarget: 8000,
   dietaryPreference: 'vegetarian',
-  isOnboarded: true,
+  isOnboarded: false,
   theme: 'dark',
   favorites: ['roti_phulka', 'dal_toor_tadka', 'palak_paneer', 'idli_steamed', 'whey_protein_scoop'],
 };
@@ -49,7 +49,6 @@ export function getProfile(): UserProfile {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.PROFILE);
     if (!raw) {
-      saveProfile(DEFAULT_PROFILE);
       return DEFAULT_PROFILE;
     }
     return { ...DEFAULT_PROFILE, ...JSON.parse(raw) };
@@ -70,9 +69,7 @@ export function getDayLogs(): Record<string, DayLog> {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.DAY_LOGS);
     if (!raw) {
-      const seedLogs = generateSeedDayLogs();
-      saveDayLogs(seedLogs);
-      return seedLogs;
+      return {};
     }
     return JSON.parse(raw);
   } catch {
@@ -135,9 +132,7 @@ export function getWeightHistory(): WeightEntry[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.WEIGHT_ENTRIES);
     if (!raw) {
-      const seedWeights = generateSeedWeightHistory();
-      saveWeightHistory(seedWeights);
-      return seedWeights;
+      return [];
     }
     return JSON.parse(raw);
   } catch {
@@ -187,9 +182,7 @@ export function getProgressPhotos(): TransformationPhoto[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.PROGRESS_PHOTOS);
     if (!raw) {
-      const seedPhotos = generateSeedProgressPhotos();
-      saveProgressPhotos(seedPhotos);
-      return seedPhotos;
+      return [];
     }
     return JSON.parse(raw);
   } catch {
@@ -258,9 +251,7 @@ export function getWorkoutLogs(): WorkoutLog[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.WORKOUT_LOGS);
     if (!raw) {
-      const seed = generateSeedWorkouts();
-      saveWorkoutLogs(seed);
-      return seed;
+      return [];
     }
     return JSON.parse(raw);
   } catch {

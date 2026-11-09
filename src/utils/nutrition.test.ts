@@ -15,26 +15,35 @@ import {
 } from './nutrition';
 import { FoodItem } from '../types';
 
-test('BMI calculation and Asian-Indian classifications', () => {
-  // 70kg, 175cm -> BMI 22.9 (Healthy for Asian-Indian, cutoff is 22.9)
+test('BMI calculation and standard WHO classifications', () => {
+  // 70kg, 175cm -> BMI 22.9 (Normal in WHO standard)
   const res1 = calculateBMI(70, 175);
   assert.equal(res1.bmi, 22.9);
+  assert.equal(res1.category, 'Normal');
   assert.equal(res1.status, 'normal');
 
-  // 75kg, 175cm -> BMI 24.5 (Overweight in Asian Indian consensus)
+  // 75kg, 175cm -> BMI 24.5 (Normal in WHO standard < 25.0)
   const res2 = calculateBMI(75, 175);
   assert.equal(res2.bmi, 24.5);
-  assert.equal(res2.status, 'overweight');
-  assert.equal(res2.asianCategory, 'Overweight (Asian Indian)');
+  assert.equal(res2.category, 'Normal');
+  assert.equal(res2.status, 'normal');
 
-  // 85kg, 175cm -> BMI 27.8 (Obese in Asian Indian consensus)
+  // 85kg, 175cm -> BMI 27.8 (Overweight in WHO standard 25.0 - 29.9)
   const res3 = calculateBMI(85, 175);
   assert.equal(res3.bmi, 27.8);
-  assert.equal(res3.status, 'obese');
+  assert.equal(res3.category, 'Overweight');
+  assert.equal(res3.status, 'overweight');
+
+  // 95kg, 175cm -> BMI 31.0 (Obesity Class I in WHO standard 30.0 - 34.9)
+  const resObese = calculateBMI(95, 175);
+  assert.equal(resObese.bmi, 31.0);
+  assert.equal(resObese.category, 'Obesity Class I');
+  assert.equal(resObese.status, 'obese');
 
   // Underweight test
   const res4 = calculateBMI(45, 170);
   assert.equal(res4.bmi, 15.6);
+  assert.equal(res4.category, 'Underweight');
   assert.equal(res4.status, 'underweight');
 });
 

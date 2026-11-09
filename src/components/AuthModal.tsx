@@ -67,6 +67,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         return 'Too many failed attempts. Please try again later or reset your password.';
       case 'auth/network-request-failed':
         return 'Network connection issue. Please check your internet connection.';
+      case 'auth/operation-not-allowed':
+        return 'This sign-in method is not enabled in your Firebase Console. Please enable Email/Password or Google under Authentication > Sign-in method.';
       case 'auth/popup-closed-by-user':
         return 'Google sign-in was cancelled.';
       default:

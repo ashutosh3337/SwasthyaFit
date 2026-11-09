@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Camera, X, Upload, Star, Check, Sparkles } from 'lucide-react';
+import { Camera, X, Upload, Star, Check, Sparkles, RefreshCw } from 'lucide-react';
 import { TransformationPhoto } from '../types';
 import { formatDateKey } from '../utils/nutrition';
+import { uploadProgressPhotoToStorage } from '../firebase/storageService';
 
 interface AddProgressPhotoModalProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface AddProgressPhotoModalProps {
   onSavePhoto: (photo: Omit<TransformationPhoto, 'id'>) => void;
   currentWeightKg: number;
   existingCount: number;
+  userId?: string;
 }
 
 export const AddProgressPhotoModal: React.FC<AddProgressPhotoModalProps> = ({
@@ -17,6 +19,7 @@ export const AddProgressPhotoModal: React.FC<AddProgressPhotoModalProps> = ({
   onSavePhoto,
   currentWeightKg,
   existingCount,
+  userId,
 }) => {
   const [date, setDate] = useState(formatDateKey());
   const [weekNumber, setWeekNumber] = useState(existingCount + 1);
@@ -29,6 +32,7 @@ export const AddProgressPhotoModal: React.FC<AddProgressPhotoModalProps> = ({
   const [notes, setNotes] = useState('');
   const [waistCm, setWaistCm] = useState('');
   const [chestCm, setChestCm] = useState('');
+  const [isUploading, setIsUploading] = useState(false);
 
   if (!isOpen) return null;
 
@@ -48,27 +52,53 @@ export const AddProgressPhotoModal: React.FC<AddProgressPhotoModalProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const wt = parseFloat(weightKg) || currentWeightKg;
+    if (isUploading) return;
+    setIsUploading(true);
 
-    onSavePhoto({
-      date,
-      weekNumber: Number(weekNumber) || 1,
-      weightKg: Math.round(wt * 10) / 10,
-      frontPhotoUrl: frontPhotoUrl || undefined,
-      sidePhotoUrl: sidePhotoUrl || undefined,
-      backPhotoUrl: backPhotoUrl || undefined,
-      isMilestone,
-      milestoneTitle: isMilestone ? milestoneTitle.trim() || `Milestone Week ${weekNumber}` : undefined,
-      notes: notes.trim() || undefined,
-      measurements: {
-        waistCm: waistCm ? parseFloat(waistCm) : undefined,
-        chestCm: chestCm ? parseFloat(chestCm) : undefined,
-      },
-    });
+    try {
+      let finalFrontUrl = frontPhotoUrl || undefined;
+      let finalSideUrl = sidePhotoUrl || undefined;
+      let finalBackUrl = backPhotoUrl || undefined;
 
-    onClose();
+      // If user is authenticated, upload photos to Firebase Storage
+      if (userId) {
+        if (frontPhotoUrl && frontPhotoUrl.startsWith('data:')) {
+          finalFrontUrl = await uploadProgressPhotoToStorage(userId, frontPhotoUrl, 'front');
+        }
+        if (sidePhotoUrl && sidePhotoUrl.startsWith('data:')) {
+          finalSideUrl = await uploadProgressPhotoToStorage(userId, sidePhotoUrl, 'side');
+        }
+        if (backPhotoUrl && backPhotoUrl.startsWith('data:')) {
+          finalBackUrl = await uploadProgressPhotoToStorage(userId, backPhotoUrl, 'back');
+        }
+      }
+
+      const wt = parseFloat(weightKg) || currentWeightKg;
+
+      onSavePhoto({
+        date,
+        weekNumber: Number(weekNumber) || 1,
+        weightKg: Math.round(wt * 10) / 10,
+        frontPhotoUrl: finalFrontUrl,
+        sidePhotoUrl: finalSideUrl,
+        backPhotoUrl: finalBackUrl,
+        isMilestone,
+        milestoneTitle: isMilestone ? milestoneTitle.trim() || `Milestone Week ${weekNumber}` : undefined,
+        notes: notes.trim() || undefined,
+        measurements: {
+          waistCm: waistCm ? parseFloat(waistCm) : undefined,
+          chestCm: chestCm ? parseFloat(chestCm) : undefined,
+        },
+      });
+
+      onClose();
+    } catch (err) {
+      console.error('Error saving progress photo check-in:', err);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -298,9 +328,17 @@ export const AddProgressPhotoModal: React.FC<AddProgressPhotoModalProps> = ({
 
           <button
             type="submit"
-            className="w-full rounded-xl bg-[#e05d38] py-3 text-sm font-bold text-white hover:bg-[#d0532f] shadow-lg shadow-[#e05d38]/20 transition active:scale-[0.99]"
+            disabled={isUploading}
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-[#e05d38] py-3 text-sm font-bold text-white hover:bg-[#d0532f] shadow-lg shadow-[#e05d38]/20 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
-            Save Progress Check-In
+            {isUploading ? (
+              <>
+                <RefreshCw className="h-4 w-4 animate-spin text-white" />
+                <span>Storing in Cloud Storage...</span>
+              </>
+            ) : (
+              <span>Save Progress Check-In</span>
+            )}
           </button>
         </form>
       </div>

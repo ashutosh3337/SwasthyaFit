@@ -69,6 +69,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onAuthSuccess, onConti
         return 'Access temporarily blocked due to repeated failed attempts. Please reset your password or try again later.';
       case 'auth/network-request-failed':
         return 'Network connection issue. Please check your internet connection.';
+      case 'auth/operation-not-allowed':
+        return 'This sign-in method is not enabled in your Firebase Console. Please enable Email/Password or Google in Firebase Console > Authentication > Sign-in method, or tap "Explore as Guest" below to start immediately.';
       case 'auth/popup-closed-by-user':
         return 'Google sign-in was cancelled.';
       case 'auth/popup-blocked':

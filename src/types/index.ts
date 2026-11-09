@@ -12,8 +12,10 @@ export interface FoodItem {
   id: string;
   name: string;
   hindiName?: string;
-  category: 'breads' | 'rice' | 'dals' | 'sabzi' | 'curry' | 'south_indian' | 'snacks' | 'sweets' | 'dairy' | 'beverages' | 'protein' | 'fruits' | 'custom';
-  region?: 'North Indian' | 'South Indian' | 'Pan-Indian' | 'Street Food' | 'Global' | 'Beverage';
+  marathiName?: string;
+  aliases?: string[];
+  category: 'breads' | 'rice' | 'dals' | 'sabzi' | 'curry' | 'south_indian' | 'snacks' | 'sweets' | 'dairy' | 'beverages' | 'protein' | 'fruits' | 'custom' | string;
+  region?: 'North Indian' | 'South Indian' | 'Pan-Indian' | 'Street Food' | 'Global' | 'Beverage' | 'Maharashtrian' | string;
   isVegetarian: boolean;
   isVegan?: boolean;
   isCustom?: boolean;
@@ -25,6 +27,11 @@ export interface FoodItem {
   fat: number;      // g
   fiber: number;    // g
   servingConversions: ServingConversion[];
+  source?: 'IFCT 2017' | 'USDA' | 'Open Food Facts' | 'SwasthyaFit Verified' | 'User Custom' | string;
+  status?: 'raw' | 'cooked' | 'packaged';
+  brand?: string;
+  barcode?: string;
+  accuracy?: 'verified' | 'packaged' | 'calculated' | 'estimated';
 }
 
 export interface LoggedMealItem {

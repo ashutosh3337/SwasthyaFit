@@ -392,7 +392,7 @@ export const BodyMetricsView: React.FC<BodyMetricsViewProps> = ({
         </div>
       </div>
 
-      {/* BMI & Asian-Indian Health Classification Card */}
+      {/* Standard BMI & Body Composition Card */}
       <div className="rounded-3xl border border-white/[0.08] bg-[#13131a] p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -401,7 +401,7 @@ export const BodyMetricsView: React.FC<BodyMetricsViewProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold text-white">BMI & Body Composition</h3>
-              <p className="text-xs text-stone-400">Indian consensus guidelines (ICMR/WHO)</p>
+              <p className="text-xs text-stone-400">Standard WHO adult classifications (18.5 – 24.9 Normal)</p>
             </div>
           </div>
 
@@ -411,7 +411,7 @@ export const BodyMetricsView: React.FC<BodyMetricsViewProps> = ({
               className="ml-2 rounded-lg px-2.5 py-1 text-xs font-bold"
               style={{ backgroundColor: `${bmiData.color}25`, color: bmiData.color }}
             >
-              {bmiData.asianCategory}
+              {bmiData.category}
             </span>
           </div>
         </div>
@@ -420,33 +420,34 @@ export const BodyMetricsView: React.FC<BodyMetricsViewProps> = ({
         <div>
           <div className="flex h-3 w-full rounded-full overflow-hidden">
             <div className="w-[18.5%] bg-sky-400" title="Underweight (<18.5)" />
-            <div className="w-[22.9%] bg-[#6e9975]" title="Normal Asian (18.5 - 22.9)" />
-            <div className="w-[15%] bg-[#d4af37]" title="Overweight (23 - 24.9)" />
-            <div className="w-[43.6%] bg-[#e05d38]" title="Obese (>=25)" />
+            <div className="w-[32%] bg-[#6e9975]" title="Normal WHO (18.5 - 24.9)" />
+            <div className="w-[25%] bg-[#d4af37]" title="Overweight (25 - 29.9)" />
+            <div className="w-[24.5%] bg-[#e05d38]" title="Obese (>=30)" />
           </div>
           <div className="flex justify-between text-[10px] text-stone-400 font-mono mt-1.5">
-            <span>18.5</span>
-            <span className="text-[#6e9975] font-bold">23.0 (Asian-Indian Cutoff)</span>
-            <span>25.0</span>
-            <span>30+</span>
+            <span>&lt; 18.5 (Underweight)</span>
+            <span className="text-[#6e9975] font-bold">18.5 – 24.9 (Normal)</span>
+            <span>25.0 – 29.9 (Overweight)</span>
+            <span>≥ 30.0 (Obese)</span>
           </div>
         </div>
 
-        {/* Asian Indian Guidance Explainer */}
+        {/* Global WHO & Regional Guidance Explainer */}
         <div className="rounded-2xl bg-[#0c0c10] border border-white/[0.06] p-4 text-xs text-stone-300 space-y-2 leading-relaxed">
           <p>
-            <strong className="text-white">Why Asian-Indian Cutoffs?</strong> South Asians naturally
-            carry higher visceral adiposity and lower skeletal muscle mass at lower BMI numbers. Health
-            guidelines recommend maintaining a BMI between{' '}
-            <strong className="text-[#6e9975]">18.5 and 22.9</strong>.
+            <strong className="text-white">Standard Adult BMI:</strong> Calculated as weight in kilograms divided by height in meters squared (kg/m²). Standard healthy range is <strong className="text-[#6e9975]">18.5 to 24.9</strong>.
           </p>
           <p className="text-[11px] text-stone-400">
-            For your height of {profile.heightCm} cm, the ideal healthy weight range is{' '}
+            For your height of {profile.heightCm} cm, the standard healthy weight range is{' '}
             <strong className="text-white">
               {bmiData.healthyWeightRangeKg.min} kg – {bmiData.healthyWeightRangeKg.max} kg
             </strong>
             .
           </p>
+          <div className="pt-2 border-t border-white/[0.05] text-[11px] text-stone-400 flex items-center justify-between">
+            <span>Optional Asian-Indian Consensus Interpretation:</span>
+            <span className="text-stone-300 font-semibold">{bmiData.asianCategory}</span>
+          </div>
         </div>
       </div>
 

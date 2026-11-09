@@ -115,21 +115,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   return (
     <div className="space-y-5 pb-32 max-w-3xl mx-auto">
       {/* Profile Header & Account Cloud Card */}
-      <div className="rounded-3xl border border-white/[0.08] bg-[#13131a] p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#e05d38] via-[#d4af37] to-[#6e9975] text-white font-black text-2xl shadow-lg shadow-[#e05d38]/15">
+      <div className="rounded-3xl border border-white/[0.08] bg-[#13131a] p-4 sm:p-6 shadow-xl space-y-4 overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0 flex-1">
+            <div className="flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-[#e05d38] via-[#d4af37] to-[#6e9975] text-white font-black text-xl sm:text-2xl shadow-lg shadow-[#e05d38]/15 shrink-0">
               {profile.name ? profile.name[0].toUpperCase() : 'S'}
             </div>
-            <div>
-              <h2 className="text-xl font-black text-white">{profile.name}</h2>
-              <p className="text-xs text-zinc-400 capitalize">
+            <div className="min-w-0 flex-1">
+              <h2 className="text-lg sm:text-xl font-black text-white truncate">{profile.name}</h2>
+              <p className="text-xs text-zinc-400 capitalize truncate">
                 {profile.gender} • {profile.age} yrs • {profile.dietaryPreference.replace('_', ' ')}
               </p>
               {currentUser ? (
-                <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold">
-                  <Cloud className="h-3.5 w-3.5" />
-                  <span>
+                <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-400 font-semibold min-w-0">
+                  <Cloud className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate break-all">
                     Linked to: {currentUser.email || currentUser.phoneNumber || 'Cloud Account'}
                   </span>
                 </div>
@@ -141,19 +141,21 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             </div>
           </div>
 
-          <div>
+          <div className="shrink-0 flex items-center sm:self-auto">
             {currentUser ? (
               <button
+                type="button"
                 onClick={onSignOut}
-                className="flex items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-xs font-semibold text-zinc-300 hover:text-rose-400 hover:border-rose-500/30 transition"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.04] hover:bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-zinc-300 hover:text-rose-400 hover:border-rose-500/30 transition cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span>Sign Out</span>
               </button>
             ) : (
               <button
+                type="button"
                 onClick={onOpenAuth}
-                className="flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e05d38] to-[#f0714c] px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-[#e05d38]/20 hover:from-[#d05330] hover:to-[#e06340] transition"
+                className="w-full sm:w-auto flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#e05d38] to-[#f0714c] px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-[#e05d38]/20 hover:from-[#d05330] hover:to-[#e06340] transition cursor-pointer"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Sign In / Link Account</span>

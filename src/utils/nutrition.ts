@@ -1,9 +1,14 @@
 import { FoodItem, UnitType, UserProfile } from '../types';
 
 /**
- * Calculates BMI and gives both Standard and Asian-Indian classifications.
- * Asian Indians have higher adiposity at lower BMI, hence the revised ICMR cutoffs:
- * <18.5 Underweight, 18.5-22.9 Normal, 23.0-24.9 Overweight, >=25.0 Obese.
+ * Calculates standard adult Body Mass Index (BMI = kg / m²) according to WHO international classifications.
+ * Standard WHO Categories:
+ * - Underweight: < 18.5
+ * - Normal: 18.5–24.9
+ * - Overweight: 25.0–29.9
+ * - Obesity Class I: 30.0–34.9
+ * - Obesity Class II: 35.0–39.9
+ * - Obesity Class III: ≥ 40.0
  */
 export function calculateBMI(weightKg: number, heightCm: number): {
   bmi: number;
@@ -28,40 +33,53 @@ export function calculateBMI(weightKg: number, heightCm: number): {
   const rawBmi = weightKg / (heightM * heightM);
   const bmi = Math.round(rawBmi * 10) / 10;
 
-  // Min and max healthy weight for Asian Indians (BMI 18.5 - 22.9)
+  // Standard WHO healthy weight range (BMI 18.5 - 24.9)
   const minWeight = Math.round(18.5 * heightM * heightM * 10) / 10;
-  const maxWeight = Math.round(22.9 * heightM * heightM * 10) / 10;
+  const maxWeight = Math.round(24.9 * heightM * heightM * 10) / 10;
 
-  let asianCategory = 'Normal';
   let category = 'Normal';
   let color = '#10b981'; // emerald
   let status: 'underweight' | 'normal' | 'overweight' | 'obese' = 'normal';
 
+  // Standard WHO Adult Classifications
   if (bmi < 18.5) {
-    asianCategory = 'Underweight';
     category = 'Underweight';
     color = '#38bdf8'; // sky blue
     status = 'underweight';
-  } else if (bmi <= 22.9) {
-    asianCategory = 'Healthy / Normal';
+  } else if (bmi < 25.0) {
     category = 'Normal';
     color = '#10b981'; // emerald
     status = 'normal';
-  } else if (bmi <= 24.9) {
-    asianCategory = 'Overweight (Asian Indian)';
-    category = 'Normal (WHO) / Overweight (Asian)';
+  } else if (bmi < 30.0) {
+    category = 'Overweight';
     color = '#f59e0b'; // amber
     status = 'overweight';
-  } else if (bmi <= 29.9) {
-    asianCategory = 'Obese Class I (Asian Indian)';
-    category = 'Overweight (WHO) / Obese (Asian)';
+  } else if (bmi < 35.0) {
+    category = 'Obesity Class I';
     color = '#f97316'; // orange
     status = 'obese';
-  } else {
-    asianCategory = 'Obese Class II';
-    category = 'Obese Class II';
+  } else if (bmi < 40.0) {
+    category = 'Obesity Class II';
     color = '#ef4444'; // red
     status = 'obese';
+  } else {
+    category = 'Obesity Class III';
+    color = '#b91c1c'; // crimson
+    status = 'obese';
+  }
+
+  // Optional Asian-Indian consensus interpretation
+  let asianCategory = 'Normal';
+  if (bmi < 18.5) {
+    asianCategory = 'Underweight';
+  } else if (bmi < 23.0) {
+    asianCategory = 'Healthy (Asian consensus)';
+  } else if (bmi < 25.0) {
+    asianCategory = 'Increased Risk / Overweight (Asian)';
+  } else if (bmi < 30.0) {
+    asianCategory = 'High Risk / Obese Class I (Asian)';
+  } else {
+    asianCategory = 'High Risk / Obese Class II+ (Asian)';
   }
 
   return {

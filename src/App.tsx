@@ -34,6 +34,7 @@ import { OnboardingModal } from './components/OnboardingModal';
 import { AuthModal } from './components/AuthModal';
 import { LoginScreen } from './components/LoginScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { migrateGuestDataToCloud } from './utils/migration';
 import {
   AppUser,
   DayLog,
@@ -157,6 +158,15 @@ export default function App() {
     };
   }, []);
 
+  const [syncToastMessage, setSyncToastMessage] = useState<string | null>(null);
+
+  const showSyncToast = (msg: string) => {
+    setSyncToastMessage(msg);
+    setTimeout(() => {
+      setSyncToastMessage((prev) => (prev === msg ? null : prev));
+    }, 3500);
+  };
+
   // Sync / restore cloud data when user session is active
   useEffect(() => {
     if (!currentUser?.uid) return;
@@ -164,14 +174,23 @@ export default function App() {
     let isMounted = true;
     setIsCloudRestoring(true);
 
-    Promise.all([
-      loadUserProfileCloud(currentUser.uid),
-      loadDayLogsCloud(currentUser.uid),
-      loadWeightHistoryCloud(currentUser.uid),
-      loadProgressPhotosCloud(currentUser.uid),
-      loadWorkoutLogsCloud(currentUser.uid),
-    ])
-      .then(([cloudProfile, cloudDayLogs, cloudWeights, cloudPhotos, cloudWorkouts]) => {
+    const performSync = async () => {
+      try {
+        // Step 1: Migrate any guest entries safely to Firestore under this UID
+        const migrationResult = await migrateGuestDataToCloud(currentUser.uid);
+        if (migrationResult.success && (migrationResult.dayLogsCount > 0 || migrationResult.weightEntriesCount > 0 || migrationResult.photosCount > 0)) {
+          showSyncToast(`Synced ${migrationResult.dayLogsCount + migrationResult.weightEntriesCount + migrationResult.photosCount} items from guest mode to your account.`);
+        }
+
+        // Step 2: Fetch user cloud documents
+        const [cloudProfile, cloudDayLogs, cloudWeights, cloudPhotos, cloudWorkouts] = await Promise.all([
+          loadUserProfileCloud(currentUser.uid),
+          loadDayLogsCloud(currentUser.uid),
+          loadWeightHistoryCloud(currentUser.uid),
+          loadProgressPhotosCloud(currentUser.uid),
+          loadWorkoutLogsCloud(currentUser.uid),
+        ]);
+
         if (!isMounted) return;
 
         if (cloudProfile) {
@@ -186,39 +205,47 @@ export default function App() {
           const initialCloudProfile: UserProfile = {
             ...DEFAULT_PROFILE,
             ...profile,
+            name: currentUser.displayName || profile.name || 'Fitness Member',
+            email: currentUser.email || undefined,
             uid: currentUser.uid,
           };
           setProfile(initialCloudProfile);
           saveProfile(initialCloudProfile);
-          saveUserProfileCloud(currentUser.uid, initialCloudProfile).catch(console.warn);
+          await saveUserProfileCloud(currentUser.uid, initialCloudProfile).catch(console.warn);
         }
 
+        // Update day logs (clean empty if no cloud logs)
         if (cloudDayLogs && Object.keys(cloudDayLogs).length > 0) {
           setDayLogs(cloudDayLogs);
           saveDayLogs(cloudDayLogs);
         }
 
+        // Update weights
         if (cloudWeights && cloudWeights.length > 0) {
           setWeightHistory(cloudWeights);
           saveWeightHistory(cloudWeights);
         }
 
+        // Update photos
         if (cloudPhotos && cloudPhotos.length > 0) {
           setProgressPhotos(cloudPhotos);
           saveProgressPhotos(cloudPhotos);
         }
 
+        // Update workouts
         if (cloudWorkouts && cloudWorkouts.length > 0) {
           setWorkoutLogs(cloudWorkouts);
           saveWorkoutLogs(cloudWorkouts);
         }
-      })
-      .catch((err) => {
-        console.warn('Cloud sync note:', err);
-      })
-      .finally(() => {
+      } catch (err) {
+        console.warn('Cloud sync error note:', err);
+        showSyncToast('Offline or sync pending. Local data preserved.');
+      } finally {
         if (isMounted) setIsCloudRestoring(false);
-      });
+      }
+    };
+
+    performSync();
 
     return () => {
       isMounted = false;
@@ -499,6 +526,7 @@ export default function App() {
             onOpenWorkoutModal={() => setIsWorkoutModalOpen(true)}
             onOpenPhotoModal={() => setIsPhotoModalOpen(true)}
             onNavigateTab={setActiveTab}
+            onUpdateProfile={handleUpdateProfile}
           />
         )}
 
@@ -535,11 +563,13 @@ export default function App() {
       </main>
 
       {/* Mobile-first Bottom Navigation Bar */}
-      <BottomNav
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onOpenFoodLogger={() => handleOpenFoodLogger('breakfast')}
-      />
+      {!isFoodModalOpen && (
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onOpenFoodLogger={() => handleOpenFoodLogger('breakfast')}
+        />
+      )}
 
       {/* Global Modals */}
       <FoodLoggerModal
@@ -573,6 +603,7 @@ export default function App() {
         onSavePhoto={handleSavePhoto}
         currentWeightKg={profile.weightKg}
         existingCount={progressPhotos.length}
+        userId={currentUser?.uid}
       />
 
       <OnboardingModal
@@ -588,6 +619,14 @@ export default function App() {
           setCurrentUser(user);
         }}
       />
+
+      {/* Sync Toast Notification */}
+      {syncToastMessage && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 rounded-2xl bg-[#1e1e28] border border-[#e05d38]/40 px-4 py-2.5 text-xs text-white shadow-2xl backdrop-blur-md animate-in fade-in slide-in-from-bottom-2 duration-200">
+          <Cloud className="h-4 w-4 text-[#e05d38] shrink-0" />
+          <span>{syncToastMessage}</span>
+        </div>
+      )}
     </div>
   );
 }
