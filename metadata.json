@@ -1,0 +1,6 @@
+{
+  "name": "SwasthyaFit - Indian Fitness & Calorie Tracker PWA",
+  "description": "Mobile-first Indian fitness tracker PWA with extensive Indian food calorie database, weight & BMI metrics, photo progress transformation journey, and water logger.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

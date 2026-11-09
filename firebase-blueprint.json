@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User account profile, body composition metrics, and macro targets",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "Firebase user ID" },
+        "name": { "type": "string", "description": "User display name" },
+        "email": { "type": "string", "description": "Email address" },
+        "phoneNumber": { "type": "string", "description": "Phone number with country code" },
+        "age": { "type": "number", "description": "User age in years" },
+        "gender": { "type": "string", "enum": ["male", "female", "other"] },
+        "heightCm": { "type": "number", "description": "Height in centimeters" },
+        "heightUnit": { "type": "string", "enum": ["cm", "ft_in"] },
+        "weightKg": { "type": "number", "description": "Current body weight in kg" },
+        "weightUnit": { "type": "string", "enum": ["kg", "lbs"] },
+        "goalWeightKg": { "type": "number", "description": "Goal target body weight in kg" },
+        "activityLevel": { "type": "string", "enum": ["sedentary", "lightly_active", "moderately_active", "very_active"] },
+        "goalType": { "type": "string", "enum": ["lose", "maintain", "gain"] },
+        "targetPaceKgPerWeek": { "type": "number" },
+        "calorieTarget": { "type": "number", "description": "Daily caloric budget" },
+        "proteinTargetG": { "type": "number", "description": "Daily protein goal in grams" },
+        "carbsTargetG": { "type": "number", "description": "Daily carbs goal in grams" },
+        "fatTargetG": { "type": "number", "description": "Daily fat goal in grams" },
+        "fiberTargetG": { "type": "number", "description": "Daily fiber goal in grams" },
+        "waterTargetMl": { "type": "number", "description": "Daily water target in ml" },
+        "stepTarget": { "type": "number", "description": "Daily step target" },
+        "dietaryPreference": { "type": "string", "enum": ["vegetarian", "eggetarian", "non_vegetarian", "jain", "vegan"] },
+        "isOnboarded": { "type": "boolean" },
+        "theme": { "type": "string", "enum": ["dark", "light"] }
+      },
+      "required": ["uid", "calorieTarget"]
+    },
+    "DayLog": {
+      "title": "DayLog",
+      "description": "Daily logged meals, water intake, and steps",
+      "type": "object",
+      "properties": {
+        "date": { "type": "string", "description": "Date formatted as YYYY-MM-DD" },
+        "userId": { "type": "string" },
+        "waterMl": { "type": "number" },
+        "steps": { "type": "number" },
+        "notes": { "type": "string" }
+      },
+      "required": ["date", "userId"]
+    },
+    "WeightEntry": {
+      "title": "WeightEntry",
+      "description": "Individual weight recording",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "weightKg": { "type": "number" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "weightKg"]
+    },
+    "TransformationPhoto": {
+      "title": "TransformationPhoto",
+      "description": "Weekly progress transformation photo and milestone",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "weekNumber": { "type": "number" },
+        "weightKg": { "type": "number" },
+        "frontPhotoUrl": { "type": "string" },
+        "sidePhotoUrl": { "type": "string" },
+        "backPhotoUrl": { "type": "string" },
+        "isMilestone": { "type": "boolean" },
+        "milestoneTitle": { "type": "string" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "weekNumber", "weightKg"]
+    },
+    "WorkoutLog": {
+      "title": "WorkoutLog",
+      "description": "Physical activity and exercise session",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "date": { "type": "string" },
+        "type": { "type": "string" },
+        "durationMinutes": { "type": "number" },
+        "caloriesBurned": { "type": "number" },
+        "notes": { "type": "string" }
+      },
+      "required": ["id", "userId", "date", "type", "caloriesBurned"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Individual user document containing profile and targets"
+    },
+    "/users/{userId}/dayLogs/{date}": {
+      "schema": "DayLog",
+      "description": "Daily food logs, water, and step metrics"
+    },
+    "/users/{userId}/weightHistory/{weightId}": {
+      "schema": "WeightEntry",
+      "description": "Individual weigh-in records"
+    },
+    "/users/{userId}/progressPhotos/{photoId}": {
+      "schema": "TransformationPhoto",
+      "description": "Progress check-in photos and milestone records"
+    },
+    "/users/{userId}/workoutLogs/{workoutId}": {
+      "schema": "WorkoutLog",
+      "description": "User exercise sessions and calories burned"
+    }
+  }
+}
